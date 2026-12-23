@@ -1,0 +1,26 @@
+workflows:
+  ios-adhoc-ipa:
+    name: Build Offline Xiangqi IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build ad-hoc IPA
+        script: |
+          cd "$CM_BUILD_DIR"
+          xcodebuild -project XiangqiCoach.xcodeproj \
+            -scheme XiangqiCoach \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/XiangqiCoach.xcarchive \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="" \
+            archive
+          mkdir -p build/Payload
+          cp -R build/XiangqiCoach.xcarchive/Products/Applications/XiangqiCoach.app build/Payload/
+          (cd build && zip -qry XiangqiCoach.ipa Payload)
+    artifacts:
+      - build/XiangqiCoach.ipa
