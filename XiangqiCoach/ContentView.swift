@@ -14,7 +14,6 @@ struct ContentView: View {
 private struct OfflineChessView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
-        config.allowsBackForwardNavigationGestures = false
         config.dataDetectorTypes = []
 
         // 硬性离线策略：屏蔽一切 http/https 请求（在加载本地文件前就绪）
@@ -32,6 +31,7 @@ private struct OfflineChessView: UIViewRepresentable {
         if let blockList { config.userContentController.add(blockList) }
 
         let web = WKWebView(frame: .zero, configuration: config)
+        web.allowsBackForwardNavigationGestures = false
         web.isOpaque = false
         web.backgroundColor = UIColor(red: 0.898, green: 0.827, blue: 0.702, alpha: 1)
         web.scrollView.contentInsetAdjustmentBehavior = .never
