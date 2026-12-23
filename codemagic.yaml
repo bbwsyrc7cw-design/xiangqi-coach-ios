@@ -6,21 +6,25 @@ workflows:
     environment:
       xcode: latest
     scripts:
-      - name: Build ad-hoc IPA
+      - name: Build unsigned archive and ad-hoc sign IPA
         script: |
+          set -e
           cd "$CM_BUILD_DIR"
           xcodebuild -project XiangqiCoach.xcodeproj \
             -scheme XiangqiCoach \
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath build/XiangqiCoach.xcarchive \
-            CODE_SIGN_STYLE=Manual \
-            CODE_SIGN_IDENTITY="-" \
-            CODE_SIGNING_ALLOWED=YES \
-            DEVELOPMENT_TEAM="" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             archive
           mkdir -p build/Payload
           cp -R build/XiangqiCoach.xcarchive/Products/Applications/XiangqiCoach.app build/Payload/
+          test -f build/Payload/XiangqiCoach.app/Info.plist
+          codesign --force --deep --sign - --timestamp=none build/Payload/XiangqiCoach.app
           (cd build && zip -qry XiangqiCoach.ipa Payload)
+          test -s build/XiangqiCoach.ipa
+          unzip -l build/XiangqiCoach.ipa | head -20
     artifacts:
       - build/XiangqiCoach.ipa
