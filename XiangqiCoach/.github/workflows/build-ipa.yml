@@ -1,0 +1,36 @@
+name: Build offline IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Archive (ad-hoc)
+        run: |
+          xcodebuild -project XiangqiCoach.xcodeproj \
+            -scheme XiangqiCoach \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/XiangqiCoach.xcarchive \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM="" \
+            archive
+
+      - name: Pack IPA
+        run: |
+          mkdir -p build/Payload
+          cp -R build/XiangqiCoach.xcarchive/Products/Applications/XiangqiCoach.app build/Payload/
+          (cd build && zip -qry XiangqiCoach.ipa Payload)
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: XiangqiCoach-IPA
+          path: build/XiangqiCoach.ipa
